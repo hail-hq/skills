@@ -11,23 +11,13 @@ An offer marked `by_request=true` needs a manual support order; it cannot be
 bought automatically. Coverage does not guarantee every number type or channel
 in every country.
 
-For number registration, get the requirements for the selected `quote_id` and
-the actual applicant's `subject_type`. Collect the required user-supplied details,
-address, and documents. Check the form before filing. Submit only with the
-applicant's authorization, then follow the registration's reported next step.
-Carrier approval is separate from submission and can take business days.
-
-For US A2P 10DLC, Hail's current requirements, check, and submission interfaces
-require `purpose="sms"`, `country_code="US"`, and `number_type="local"`.
-Here `number_type` is a Hail interface parameter, not a choice to ask the user
-to make. Supply `local` when calling those interfaces. The preview and amendment
-tools do not take `number_type`; follow each discovered tool's actual schema.
-Supply `number_id` when the form requires an existing sender. Preview the campaign and get the user's approval before paid submission.
-Read the current fees from the requirements; do not hard-code them.
-If confirmation is `code`, use the applicant's code with `confirm_verification`.
-If it is `reply`, the applicant must reply to the carrier's text. Correct an
-application at `needs_information` with `amend_sms_application` on the same
-registration rather than creating another paid registration.
+Some numbers need a registration before purchase, and US texting needs its own
+registration. The applicant fills these in and files them in the Hail console.
+`quote_numbers` returns a `register_url` for an offer that needs one, and
+`list_verifications` and `get_verification` return a `console_url` for each
+registration, including one that needs corrections. Give the user that link.
+Carrier approval is separate from filing and can take business days; follow it
+with `get_verification`.
 
 After approval, buy a current quote with `acquire_number` and the user's
 confirmed setup-plus-monthly total in `confirm_total_cents`. A purchased number
@@ -111,8 +101,8 @@ Answered inbound minutes start at the same price as outbound minutes.
 
 **Your own API (HTTP tools):** an agent can call the customer's HTTPS API during
 calls, texts, and email, for example to look up an order. Set `http_tools` with
-`POST /v1/agents` or `PATCH /v1/agents/{agent_id}`; MCP `create_agent` and
-`update_agent` take `http_tools` too. A `PATCH` that sends `http_tools`
+`POST /v1/agents` or `PATCH /v1/agents/{agent_id}`, or in the console: open
+the agent, then HTTP tools. A `PATCH` that sends `http_tools`
 replaces the whole list. Hail signs each request like a webhook, with the
 agent's `http_tool_secret`. Save it: Hail shows it only on the first save with
 HTTP tools and on each `POST /v1/agents/{agent_id}/rotate-tool-secret`. Guide:

@@ -34,9 +34,8 @@ REST or CLI operation if needed; never invent a tool name or argument.
 | Task | MCP tools |
 | --- | --- |
 | Find and provision a number | `quote_numbers`, `acquire_number`, `list_numbers`, `get_number` |
-| Discover and check registration requirements | `get_verification_requirements`, `check_verification` |
-| Submit documents and track carrier review | `create_file_upload`, `submit_verification`, `list_verifications`, `get_verification` |
-| Preview, confirm, or correct US SMS registration | `preview_sms_application`, `confirm_verification`, `get_sms_application`, `amend_sms_application` |
+| Track number and US texting registrations | `list_verifications`, `get_verification`, `cancel_verification` |
+| Set up email domains and inboxes | `check_email_domain`, `add_email_domain`, `verify_email_domain`, `create_email_inbox`, `list_email_inboxes` |
 | Build and connect a Hail communication agent | `create_agent`, `update_agent`, `route_number`, `route_email_domain` |
 | Call, text, and email | `place_call`, `send_sms`, `send_email` |
 | Read conversations, transcripts, and delivery | `list_calls`, `get_call`, `list_sms`, `list_emails`, `get_email`, `get_events`, `get_email_events`, `get_email_stats` |
@@ -44,8 +43,8 @@ REST or CLI operation if needed; never invent a tool name or argument.
 
 The current MCP catalog has no webhook-management tool. To connect your own
 application, create webhook subscriptions in the console or through the REST API.
-Explicit inbox/domain creation uses the console or REST API; MCP can list
-identities, read mail, and route an inbox to an agent.
+MCP can add a custom domain, create named inboxes, read mail, and route an
+inbox to an agent.
 
 Use an existing account when available. Validate a configured API key before
 creating resources or sending messages:
