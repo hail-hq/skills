@@ -21,16 +21,15 @@ Through MCP, your assistant can:
 
 - Find and provision phone numbers across Hail's 120+ country coverage, using
   live quotes to check availability, channel capabilities, prices, and paperwork.
-- Collect and submit required registration details and documents, including US
-  A2P 10DLC applications; preview campaigns, track review, handle confirmation,
-  and correct an existing application when the carrier requests more information.
+- Send you to the console page for a number or US texting registration, then
+  follow the carrier review and buy the number once it is approved.
 - Create a Hail agent with instructions, greeting, language and voice settings,
   limits, and handover contacts. Route numbers to it for calls and texts, and
   inboxes for email replies.
 - Make calls, send texts and email, read incoming messages and attachments,
   manage contacts, and inspect transcripts, delivery events, and email statistics.
 
-Purchases and registration submissions need the user's authorization and any
+Purchases need the user's authorization and any
 required credits. Carrier approval and inventory determine what is available;
 not every country supports every number type or channel.
 
@@ -79,9 +78,7 @@ before sending. Phone numbers can have setup and recurring charges. Review
 [current pricing](https://hail.so/pricing) before a purchase.
 
 A funded account still needs the right sender setup. SMS may require a dedicated
-number and carrier registration. For US 10DLC, the current Hail requirements
-and submission interfaces require `number_type="local"`; it is not an extra
-choice to ask the applicant. Preview and amendment tools have different schemas.
+number and carrier registration, which the applicant files in the Hail console.
 Custom email domains need DNS verification.
 The skill explains these prerequisites and distinguishes a dedicated incoming
 number from a shared outbound call line.
