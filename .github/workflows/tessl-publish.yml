@@ -207,3 +207,50 @@ jobs:
         run: |
           PACKAGE="$(python3 -c 'import json; p=json.load(open(".tessl-plugin/plugin.json")); print(p["name"] + "@" + p["version"])')"
           tessl plugin info "$PACKAGE"
+
+  # ClawHub lists the same skill for OpenClaw users. It runs apart from the
+  # Tessl job so a failure on one registry never blocks the other.
+  publish-clawhub:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Build the ClawHub copy
+        run: |
+          python3 - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          target = Path(os.environ['RUNNER_TEMP']) / 'clawhub' / 'hail'
+          shutil.copytree('skills/hail', target)
+          skill = target / 'SKILL.md'
+          text = skill.read_text()
+          # Signups from ClawHub installs carry ref=clawhub, the same body
+          # hail.so/skill.md?ref=clawhub serves. Fail rather than publish
+          # without the source if the signup example changes shape.
+          body_end = '"tou_accepted":true}'
+          if text.count(body_end) != 1:
+              raise SystemExit('Expected one signup example in SKILL.md. Update the ClawHub copy step.')
+          skill.write_text(text.replace(body_end, '"tou_accepted":true,"ref":"clawhub"}'))
+          PY
+      - name: Publish to ClawHub
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          test -n "$CLAWHUB_TOKEN" || { echo '::error::Configure the CLAWHUB_TOKEN repository secret with a ClawHub API token that can publish for hail-hq.'; exit 1; }
+          VERSION="$(python3 -c 'import json; print(json.load(open(".tessl-plugin/plugin.json"))["version"])')"
+          npx --yes clawhub@latest login --token "$CLAWHUB_TOKEN" --no-input
+          # Without --version, ClawHub skips files it already has and
+          # otherwise publishes the next patch of its own version line.
+          npx --yes clawhub@latest skill publish "$RUNNER_TEMP/clawhub/hail" \
+            --owner hail-hq --slug hail --name "Hail Communication" \
+            --source-repo "$GITHUB_REPOSITORY" --source-commit "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF_NAME" --source-path skills/hail \
+            --changelog "hail-hq/skills $VERSION" --no-input
+          npx --yes clawhub@latest inspect @hail-hq/hail --versions --limit 3
