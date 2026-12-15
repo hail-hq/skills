@@ -1,0 +1,60 @@
+name: Publish skill to ClawHub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - skills/**
+      - .github/workflows/clawhub-publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clawhub-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Build the ClawHub copy
+        run: |
+          python3 - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          target = Path(os.environ['RUNNER_TEMP']) / 'clawhub' / 'hail'
+          shutil.copytree('skills/hail', target)
+          skill = target / 'SKILL.md'
+          text = skill.read_text()
+          # Signups from ClawHub installs carry ref=clawhub, the same body
+          # hail.so/skill.md?ref=clawhub serves. Fail rather than publish
+          # without the source if the signup example changes shape.
+          body_end = '"tou_accepted":true}'
+          if text.count(body_end) != 1:
+              raise SystemExit('Expected one signup example in SKILL.md. Update the ClawHub copy step.')
+          skill.write_text(text.replace(body_end, '"tou_accepted":true,"ref":"clawhub"}'))
+          PY
+      - name: Publish
+        env:
+          CLAWHUB_TOKEN: ${{ secrets.CLAWHUB_TOKEN }}
+        run: |
+          test -n "$CLAWHUB_TOKEN" || { echo '::error::Configure the CLAWHUB_TOKEN repository secret with a ClawHub API token that can publish for hail-hq.'; exit 1; }
+          # Install once so every call below runs the same CLI release.
+          npm install --global --ignore-scripts clawhub@latest
+          clawhub --cli-version
+          clawhub login --token "$CLAWHUB_TOKEN" --no-input
+          # Without --version, ClawHub skips files it already has and
+          # otherwise publishes the next patch of its own version line.
+          clawhub skill publish "$RUNNER_TEMP/clawhub/hail" \
+            --owner hail-hq --slug hail --name "Hail Communication" \
+            --source-repo "$GITHUB_REPOSITORY" --source-commit "$GITHUB_SHA" \
+            --source-ref "$GITHUB_REF_NAME" --source-path skills/hail \
+            --changelog "hail-hq/skills ${GITHUB_SHA::7}" --no-input
+          clawhub inspect @hail-hq/hail --versions --limit 3
