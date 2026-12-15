@@ -245,12 +245,15 @@ jobs:
         run: |
           test -n "$CLAWHUB_TOKEN" || { echo '::error::Configure the CLAWHUB_TOKEN repository secret with a ClawHub API token that can publish for hail-hq.'; exit 1; }
           VERSION="$(python3 -c 'import json; print(json.load(open(".tessl-plugin/plugin.json"))["version"])')"
-          npx --yes clawhub@latest login --token "$CLAWHUB_TOKEN" --no-input
+          # Install once so every call below runs the same CLI release.
+          npm install --global --ignore-scripts clawhub@latest
+          clawhub --cli-version
+          clawhub login --token "$CLAWHUB_TOKEN" --no-input
           # Without --version, ClawHub skips files it already has and
           # otherwise publishes the next patch of its own version line.
-          npx --yes clawhub@latest skill publish "$RUNNER_TEMP/clawhub/hail" \
+          clawhub skill publish "$RUNNER_TEMP/clawhub/hail" \
             --owner hail-hq --slug hail --name "Hail Communication" \
             --source-repo "$GITHUB_REPOSITORY" --source-commit "$GITHUB_SHA" \
             --source-ref "$GITHUB_REF_NAME" --source-path skills/hail \
             --changelog "hail-hq/skills $VERSION" --no-input
-          npx --yes clawhub@latest inspect @hail-hq/hail --versions --limit 3
+          clawhub inspect @hail-hq/hail --versions --limit 3
