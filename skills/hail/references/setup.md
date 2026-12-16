@@ -105,9 +105,12 @@ for example to find a free time in a calendar and book it. For another company's
 API, set `body_mode` to `arguments` and `method` to what that API takes. Set `http_tools` with
 `POST /v1/agents` or `PATCH /v1/agents/{agent_id}`, or in the console: open
 the agent, then HTTP tools. A `PATCH` that sends `http_tools`
-replaces the whole list. Hail signs each request like a webhook, with the
-agent's `http_tool_secret`. Save it: Hail shows it only on the first save with
-HTTP tools and on each `POST /v1/agents/{agent_id}/rotate-tool-secret`. Guide:
+replaces the whole list. Hail signs each request with the agent's
+`http_tool_secret`. With `body_mode` `envelope`, check it like a webhook. With
+`arguments` (always for `GET`), put a line with the method and the full URL
+(`{method} {url}\n`) before the raw body in that check. Save the secret: Hail
+shows it only on the first save with HTTP tools and on each
+`POST /v1/agents/{agent_id}/rotate-tool-secret`. Guide:
 https://hail.so/docs/agents#call-your-api-http-tools
 
 **Email replies:** connect an inbox to a Hail agent so it can read the email
