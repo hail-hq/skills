@@ -102,7 +102,7 @@ Answered inbound minutes start at the same price as outbound minutes.
 **APIs (HTTP tools):** an agent can call any HTTPS API during calls, texts, and
 email, for example to look up an order in the customer's own system, or to find
 a free time in a calendar and book it. For an API not written for Hail,
-set `body_mode` to `arguments` and `method` to what that API takes. Set `http_tools` with
+set `body_mode` to `arguments` and `method` to the one that API's docs give. Set `http_tools` with
 `POST /v1/agents` or `PATCH /v1/agents/{agent_id}`, or in the console: open
 the agent, then HTTP tools. A `PATCH` that sends `http_tools`
 replaces the whole list. Hail signs each request with the agent's
