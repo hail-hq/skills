@@ -12,9 +12,9 @@ Check the channel's setup before sending:
   Custom domains need DNS verification. Open and click tracking requires `body_html`.
 - **SMS:** the US, Canada, and other destinations require an active workspace-owned
   SMS number. US traffic also needs approved SMS registration. Some destinations
-  support an alphanumeric sender ID without a dedicated number. SMS never borrows
-  a shared voice line.
-- **Calls:** omit `from` to use an active workspace voice number or a shared line.
+  support an alphanumeric sender ID without a dedicated number.
+- **Calls:** require an active workspace-owned voice number. Omit `from` to use
+  the oldest one.
   Use `agent_id` to reuse a saved agent, or `system_prompt` for this call's task.
 - **Credits:** the workspace must be funded. Credits do not replace sender or
   carrier requirements.
