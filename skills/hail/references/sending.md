@@ -11,8 +11,9 @@ Check the channel's setup before sending:
   identity explicitly. Multiple eligible senders require an explicit `from`.
   Custom domains need DNS verification. Open and click tracking requires `body_html`.
 - **SMS:** the US, Canada, and other destinations require an active workspace-owned
-  SMS number. US traffic also needs approved SMS registration. Some destinations
-  support an alphanumeric sender ID without a dedicated number.
+  SMS number. US traffic also needs approved SMS registration. Where a destination
+  shows sender names, a workspace that set its own sender ID can text under it
+  with no number.
 - **Calls:** require an active workspace-owned voice number. Omit `from` to use
   the oldest one.
   Use `agent_id` to reuse a saved agent, or `system_prompt` for this call's task.
