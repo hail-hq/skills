@@ -36,7 +36,7 @@ curl --fail-with-body -sS -X POST https://api.hail.so/v1/sms \
   -H "authorization: Bearer $HAIL_API_KEY" -H "content-type: application/json" \
   -d '{"to":"+15551234567","body":"Your appointment request has been received.","recipient_consent":true}'
 
-# Call
+# Call: requires an active workspace voice number.
 curl --fail-with-body -sS -X POST https://api.hail.so/v1/calls \
   -H "Idempotency-Key: ${CALL_REQUEST_ID:?Set and save a unique ID for this send}" \
   -H "authorization: Bearer $HAIL_API_KEY" -H "content-type: application/json" \
