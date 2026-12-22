@@ -15,7 +15,8 @@ Check the channel's setup before sending:
   shows sender names, a workspace that set its own sender ID can text under it
   with no number.
 - **Calls:** require an active workspace-owned voice number. Omit `from` to use
-  the oldest one.
+  the oldest one bought through Hail. A number on the workspace's own phone system
+  places calls only when `from` names it.
   Use `agent_id` to reuse a saved agent, or `system_prompt` for this call's task.
 - **Credits:** the workspace must be funded. Credits do not replace sender or
   carrier requirements.
