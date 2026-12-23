@@ -14,9 +14,11 @@ Check the channel's setup before sending:
   SMS number. US traffic also needs approved SMS registration. Where a destination
   shows sender names, a workspace that set its own sender ID can text under it
   with no number.
-- **Calls:** require an active workspace-owned voice number. Omit `from` to use
-  the oldest one bought through Hail. A number on the workspace's own phone system
-  places calls only when `from` names it.
+- **Calls:** go out from an active workspace-owned voice number. Omit `from` to
+  use the oldest one bought through Hail. A number on the workspace's own phone
+  system places calls only when `from` names it. A workspace with no number can
+  place a few free trial calls from a Hail number to its own phone, once that
+  phone is verified with a code.
   Use `agent_id` to reuse a saved agent, or `system_prompt` for this call's task.
 - **Credits:** the workspace must be funded. Credits do not replace sender or
   carrier requirements.
@@ -38,7 +40,7 @@ curl --fail-with-body -sS -X POST https://api.hail.so/v1/sms \
   -H "authorization: Bearer $HAIL_API_KEY" -H "content-type: application/json" \
   -d '{"to":"+15551234567","body":"Your appointment request has been received.","recipient_consent":true}'
 
-# Call: requires an active workspace voice number.
+# Call: goes out from an active workspace voice number (see Calls above).
 curl --fail-with-body -sS -X POST https://api.hail.so/v1/calls \
   -H "Idempotency-Key: ${CALL_REQUEST_ID:?Set and save a unique ID for this send}" \
   -H "authorization: Bearer $HAIL_API_KEY" -H "content-type: application/json" \
