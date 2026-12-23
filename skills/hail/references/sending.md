@@ -20,8 +20,8 @@ Check the channel's setup before sending:
   place a few free trial calls from a Hail number to its own phone, once that
   phone is verified with a code.
   Use `agent_id` to reuse a saved agent, or `system_prompt` for this call's task.
-- **Credits:** the workspace must be funded. Credits do not replace sender or
-  carrier requirements.
+- **Credits:** the workspace must be funded, except for those free trial calls.
+  Credits do not replace sender or carrier requirements.
 
 Examples need curl 7.76 or later. Replace recipients and placeholders with values
 for the actual task. Set and save a unique request ID for each intended send,
