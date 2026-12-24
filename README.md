@@ -95,7 +95,8 @@ Review this README and the entire skill when product positioning or platform
 behavior changes. The website's publishing runbook and `AGENTS.md` define the
 process. `scripts/check-api-contract.mjs` checks the skill's API examples
 (methods, paths, query names, request fields) against the deployed API on each
-PR here, and against the new spec on each API PR in the hail repository. Checks
+PR here and every week, and against the new spec on each API PR in the hail
+repository. Checks
 detect drift, but people or coding agents still need to update and review the
 instructions.
 

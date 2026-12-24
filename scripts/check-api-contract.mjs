@@ -15,7 +15,7 @@ if (!skillPath || !specPath) {
 }
 const entrypoint = await readFile(skillPath, "utf8");
 // Installed skills keep executable examples in linked, one-level references.
-const references = [...entrypoint.matchAll(/\]\((references\/[a-z-]+\.md)\)/g)].map((match) => match[1]);
+const references = [...entrypoint.matchAll(/\]\(((?:\.\/)?references\/[\w.-]+\.md)\)/g)].map((match) => match[1]);
 const markdown = [entrypoint, ...await Promise.all([...new Set(references)].map((name) =>
   readFile(resolve(dirname(skillPath), name), "utf8")))].join("\n");
 const spec = JSON.parse(await readFile(specPath, "utf8"));
@@ -26,19 +26,42 @@ const dereference = (schema) => {
   }
   return schema;
 };
+// The curl command alone: up to the first `|`, `&&`, `;` or closing `)` outside
+// quotes, so a flag in a later command (`| cut -d= -f2`) is not read as curl's.
+const curlCommand = (text) => {
+  let quote = null;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) { if (c === quote) quote = null; continue; }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === "(") depth++;
+    else if (c === ")" && depth-- === 0) return text.slice(0, i);
+    else if (c === "|" || c === ";" || (c === "&" && text[i + 1] === "&")) return text.slice(0, i);
+  }
+  return text;
+};
 let checked = 0;
-for (const [, block] of markdown.matchAll(/```bash\n([\s\S]*?)```/g)) {
-  for (const line of block.replace(/\\\n\s*/g, " ").split("\n")) {
+for (const [, block] of markdown.replace(/\r\n/g, "\n").matchAll(/```(?:bash|sh|shell)\n([\s\S]*?)```/g)) {
+  for (const fullLine of block.replace(/\\\n\s*/g, " ").split("\n")) {
     // A curl anywhere on the line counts (`RESP=$(curl ...)`, `curl ... | jq`).
-    if (!/(^|[\s($|])curl\s/.test(line)) continue;
-    const rawUrl = line.match(/https:\/\/api\.hail\.so[^\s"']*/)?.[0];
+    const start = fullLine.search(/(^|[\s($|])curl\s/);
+    if (start < 0) continue;
+    const line = curlCommand(fullLine.slice(start));
+    const rawUrl = line.match(/https:\/\/api\.hail\.so[^\s"'();|&]*/)?.[0];
     if (!rawUrl) continue; // Signup is a website route, not part of the API spec.
     const url = new URL(rawUrl);
     // Every curl data flag; the body must be single-quoted so it can be read.
     const dataFlag = /\s(?:-d|--data|--data-raw|--data-binary|--json)(?:\s+|=)/;
     const hasData = dataFlag.test(line);
-    // Same rule as curl: -X/--request wins, else POST with a body, else GET.
-    const method = (line.match(/\s(?:-X\s*|--request[\s=]+)([A-Za-z]+)/)?.[1] ?? (hasData ? "post" : "get")).toLowerCase();
+    // Same rule as curl: -X/--request wins, then -I (HEAD), -G (GET), -T
+    // (PUT), a body or -F (POST), else GET.
+    const flag = (re) => re.test(line);
+    const method = (line.match(/\s(?:-X\s*|--request[\s=]+)([A-Za-z]+)/)?.[1]
+      ?? (flag(/\s(?:-I|--head)\s/) ? "head"
+        : flag(/\s(?:-G|--get)\s/) ? "get"
+        : flag(/\s(?:-T|--upload-file)\s/) ? "put"
+        : hasData || flag(/\s(?:-F|--form)\s/) ? "post" : "get")).toLowerCase();
     const paths = Object.keys(spec.paths).sort((a, b) => a.includes("{") - b.includes("{"));
     const path = paths.find((candidate) => {
       const expected = candidate.split("/");

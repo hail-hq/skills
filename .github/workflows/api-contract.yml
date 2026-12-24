@@ -1,7 +1,8 @@
 name: API contract
 
 # Checks the skill's curl examples against the deployed Hail API. The hail
-# repo runs the same script on each API pull request, against that PR's spec.
+# repo runs the same script on each API pull request, against that PR's spec,
+# as a warning. The weekly run fails loudly if an API deploy broke an example.
 
 on:
   pull_request:
@@ -15,6 +16,8 @@ on:
       - skills/**
       - scripts/check-api-contract.mjs
       - .github/workflows/api-contract.yml
+  schedule:
+    - cron: "0 8 * * 1"
   workflow_dispatch:
 
 permissions:
