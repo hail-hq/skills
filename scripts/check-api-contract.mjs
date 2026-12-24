@@ -29,11 +29,16 @@ const dereference = (schema) => {
 let checked = 0;
 for (const [, block] of markdown.matchAll(/```bash\n([\s\S]*?)```/g)) {
   for (const line of block.replace(/\\\n\s*/g, " ").split("\n")) {
-    if (!line.trimStart().startsWith("curl ")) continue;
+    // A curl anywhere on the line counts (`RESP=$(curl ...)`, `curl ... | jq`).
+    if (!/(^|[\s($|])curl\s/.test(line)) continue;
     const rawUrl = line.match(/https:\/\/api\.hail\.so[^\s"']*/)?.[0];
     if (!rawUrl) continue; // Signup is a website route, not part of the API spec.
     const url = new URL(rawUrl);
-    const method = line.match(/\s-X\s+(\w+)/)?.[1]?.toLowerCase() ?? "get";
+    // Every curl data flag; the body must be single-quoted so it can be read.
+    const dataFlag = /\s(?:-d|--data|--data-raw|--data-binary|--json)(?:\s+|=)/;
+    const hasData = dataFlag.test(line);
+    // Same rule as curl: -X/--request wins, else POST with a body, else GET.
+    const method = (line.match(/\s(?:-X\s*|--request[\s=]+)([A-Za-z]+)/)?.[1] ?? (hasData ? "post" : "get")).toLowerCase();
     const paths = Object.keys(spec.paths).sort((a, b) => a.includes("{") - b.includes("{"));
     const path = paths.find((candidate) => {
       const expected = candidate.split("/");
@@ -49,7 +54,10 @@ for (const [, block] of markdown.matchAll(/```bash\n([\s\S]*?)```/g)) {
         throw new Error(`Unknown query parameter ${name} on ${path}`);
       }
     }
-    const payload = line.match(/\s-d\s+'(.*)'\s*$/)?.[1];
+    const payload = line.match(/\s(?:-d|--data|--data-raw|--data-binary|--json)(?:\s+|=)'((?:[^']|'"\$[A-Z_]+"')*)'/)?.[1];
+    if (hasData && payload === undefined) {
+      throw new Error(`Cannot read the request body on ${url.pathname}: quote it with single quotes`);
+    }
     const schema = dereference(dereference(operation.requestBody)?.content?.["application/json"]?.schema);
     if (payload) {
       // The routing example uses shell quote stitching around an ID variable.
