@@ -1,0 +1,38 @@
+name: API contract
+
+# Checks the skill's curl examples against the deployed Hail API. The hail
+# repo runs the same script on each API pull request, against that PR's spec,
+# as a warning. The weekly run fails loudly if an API deploy broke an example.
+
+on:
+  pull_request:
+    paths:
+      - skills/**
+      - scripts/check-api-contract.mjs
+      - .github/workflows/api-contract.yml
+  push:
+    branches: [main]
+    paths:
+      - skills/**
+      - scripts/check-api-contract.mjs
+      - .github/workflows/api-contract.yml
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check examples against the deployed API
+        run: |
+          curl --fail --silent --show-error --max-time 60 https://api.hail.so/openapi.json -o "$RUNNER_TEMP/openapi.json"
+          node scripts/check-api-contract.mjs --skill=skills/hail/SKILL.md --openapi="$RUNNER_TEMP/openapi.json"
