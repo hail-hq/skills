@@ -43,7 +43,7 @@ Use the same price approval and registration checks as the MCP workflow above.
 The console also supports number selection and verification.
 
 Use the number response's `id` for routing and its E.164 phone number for `from`
-on sends. A shared outbound voice line does not provide a dedicated inbound number.
+on sends.
 
 ### Email inbox
 
