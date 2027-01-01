@@ -73,15 +73,16 @@ recovery instructions. Keep API keys and account claim links out of Git.
 
 ## Setup and pricing
 
-Hail uses pay-as-you-go pricing. A new workspace starts at $0 and needs credits
-before sending. Phone numbers can have setup and recurring charges. Review
-[current pricing](https://hail.so/pricing) before a purchase.
+Pro and Business include call hours. For occasional calls, you can use
+Pay As You Go. If your assistant signs you up, use the claim link it gives
+you to manage billing. Check [current pricing](https://hail.so/pricing) for
+setup and monthly fees before buying a number.
 
-A funded account still needs the right sender setup. SMS may require a dedicated
-number and carrier registration, which the applicant files in the Hail console.
-Custom email domains need DNS verification.
-The skill explains these prerequisites and distinguishes a dedicated incoming
-number from a shared outbound call line.
+You can test your agent in the browser before buying a number. For a trial
+call to your own phone, verify it with a code.
+
+SMS may require a dedicated number and carrier registration, which the
+applicant files in the Hail console. Custom email domains need DNS verification.
 
 ## Keep the instructions current
 
